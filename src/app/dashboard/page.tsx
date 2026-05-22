@@ -1,4 +1,3 @@
-
 "use client"
 
 import { AppSidebar } from "@/components/layout/app-sidebar"
@@ -7,7 +6,7 @@ import { KPIWidgets, StatusCards } from "@/components/dashboard/kpi-widgets"
 import { MaintenanceTrendChart, AssetCategoryChart, HealthWidget } from "@/components/dashboard/charts"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
-import { Plus, Download, FileText, UserPlus, Calendar } from "lucide-react"
+import { Plus, Download } from "lucide-react"
 import {
   Table,
   TableBody,

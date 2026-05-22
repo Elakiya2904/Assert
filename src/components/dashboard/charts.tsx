@@ -1,4 +1,3 @@
-
 "use client"
 
 import {
@@ -7,7 +6,6 @@ import {
   XAxis,
   YAxis,
   CartesianGrid,
-  ResponsiveContainer,
   PieChart,
   Pie,
   Cell,
@@ -34,7 +32,7 @@ const lineData = [
 const pieData = [
   { name: "Electrical", value: 68 },
   { name: "HVAC", value: 42 },
-  { name: "Network & IT", value: 55 },
+  { name: "Network", value: 55 },
   { name: "Security", value: 47 },
   { name: "Fire & Safety", value: 30 },
   { name: "Elevators", value: 12 },
@@ -49,26 +47,24 @@ const pieData = [
   { name: "Misc", value: 5 },
 ]
 
-const chartConfig = {
+const COLORS = [
+  "#0d9488", "#0891b2", "#0284c7", "#ca8a04", "#ea580c", 
+  "#7c3aed", "#db2777", "#dc2626", "#16a34a", "#2563eb",
+  "#0f766e", "#fbbf24", "#38bdf8", "#64748b", "#94a3b8"
+]
+
+const trendConfig = {
   completed: { label: "Completed", color: "hsl(var(--primary))" },
   pending: { label: "Pending", color: "hsl(var(--destructive))" },
 } satisfies ChartConfig
 
-const pieConfig = {
+const distributionConfig = {
   value: { label: "Assets" },
 } satisfies ChartConfig
 
-const COLORS = [
-  "hsl(171 77% 40%)", "hsl(190 80% 45%)", "hsl(210 70% 50%)", 
-  "hsl(45 90% 60%)", "hsl(15 85% 60%)", "hsl(280 60% 50%)",
-  "hsl(320 60% 50%)", "hsl(10 70% 50%)", "hsl(120 60% 40%)",
-  "hsl(220 70% 50%)", "hsl(160 60% 45%)", "hsl(40 80% 55%)",
-  "hsl(180 70% 40%)", "hsl(0 0% 50%)", "hsl(200 50% 40%)"
-]
-
 export function MaintenanceTrendChart() {
   return (
-    <ChartContainer config={chartConfig} className="h-[300px] w-full">
+    <ChartContainer config={trendConfig} className="h-[300px] w-full">
       <LineChart data={lineData} margin={{ top: 10, right: 30, left: 0, bottom: 0 }}>
         <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="hsl(var(--muted))" />
         <XAxis 
@@ -88,17 +84,17 @@ export function MaintenanceTrendChart() {
         <Line 
           type="monotone" 
           dataKey="completed" 
-          stroke="hsl(var(--primary))" 
+          stroke="var(--color-completed)" 
           strokeWidth={3} 
-          dot={{ r: 4, fill: "hsl(var(--primary))" }} 
+          dot={{ r: 4, fill: "var(--color-completed)" }} 
           activeDot={{ r: 6 }} 
         />
         <Line 
           type="monotone" 
           dataKey="pending" 
-          stroke="hsl(var(--destructive))" 
+          stroke="var(--color-pending)" 
           strokeWidth={3} 
-          dot={{ r: 4, fill: "hsl(var(--destructive))" }} 
+          dot={{ r: 4, fill: "var(--color-pending)" }} 
           activeDot={{ r: 6 }} 
         />
       </LineChart>
@@ -108,7 +104,7 @@ export function MaintenanceTrendChart() {
 
 export function AssetCategoryChart() {
   return (
-    <ChartContainer config={pieConfig} className="h-[300px] w-full">
+    <ChartContainer config={distributionConfig} className="h-[300px] w-full">
       <PieChart>
         <Pie
           data={pieData}
@@ -124,7 +120,12 @@ export function AssetCategoryChart() {
           ))}
         </Pie>
         <ChartTooltip content={<ChartTooltipContent hideLabel />} />
-        <Legend layout="vertical" align="right" verticalAlign="middle" />
+        <Legend 
+          layout="vertical" 
+          align="right" 
+          verticalAlign="middle" 
+          wrapperStyle={{ fontSize: '10px' }}
+        />
       </PieChart>
     </ChartContainer>
   )

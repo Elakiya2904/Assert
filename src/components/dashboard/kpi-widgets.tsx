@@ -1,7 +1,6 @@
-
 "use client"
 
-import { Box, Users, AlertTriangle, Clock, Zap, Activity } from "lucide-react"
+import { Box, Users, AlertTriangle, Clock } from "lucide-react"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 
 const stats = [
@@ -43,7 +42,7 @@ export function KPIWidgets() {
   return (
     <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
       {stats.map((stat) => (
-        <Card key={stat.title} className="glass-card overflow-hidden">
+        <Card key={stat.title} className="glass-card overflow-hidden border-none">
           <CardHeader className="flex flex-row items-center justify-between pb-2">
             <CardTitle className="text-sm font-medium text-muted-foreground">
               {stat.title}
