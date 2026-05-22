@@ -1,7 +1,7 @@
 
 "use client"
 
-import { useMemo } from "react"
+import { useMemo, useState } from "react"
 import { AppSidebar } from "@/components/layout/app-sidebar"
 import { TopNav } from "@/components/layout/top-nav"
 import { Button } from "@/components/ui/button"
@@ -16,7 +16,7 @@ import {
   TableRow,
 } from "@/components/ui/table"
 import { Badge } from "@/components/ui/badge"
-import { Search, Plus, Filter, MoreHorizontal, Tag, MapPin } from "lucide-react"
+import { Search, Plus, Filter, MoreHorizontal, Tag, MapPin, Loader2 } from "lucide-react"
 import { Checkbox } from "@/components/ui/checkbox"
 import {
   DropdownMenu,
@@ -24,13 +24,72 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog"
+import { Label } from "@/components/ui/label"
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { useCollection, useFirestore } from "@/firebase"
-import { collection } from "firebase/firestore"
+import { collection, addDoc, serverTimestamp, doc, deleteDoc } from "firebase/firestore"
+import { errorEmitter } from "@/firebase/error-emitter"
+import { FirestorePermissionError } from "@/firebase/errors"
 
 export default function AssetMasterPage() {
   const db = useFirestore()
   const assetsRef = useMemo(() => (db ? collection(db, "assets") : null), [db])
   const { data: assets, loading } = useCollection(assetsRef)
+  
+  const [isDialogOpen, setIsDialogOpen] = useState(false)
+  const [formData, setFormData] = useState({
+    name: "",
+    category: "",
+    location: "",
+    status: "Active",
+    healthScore: 100,
+    assetId: ""
+  })
+
+  const handleAddAsset = () => {
+    if (!db) return
+    const assetId = `AST-${Math.floor(1000 + Math.random() * 9000)}`
+    const newAsset = {
+      ...formData,
+      assetId: formData.assetId || assetId,
+      createdAt: serverTimestamp(),
+    }
+
+    addDoc(collection(db, "assets"), newAsset)
+      .then(() => {
+        setIsDialogOpen(false)
+        setFormData({ name: "", category: "", location: "", status: "Active", healthScore: 100, assetId: "" })
+      })
+      .catch(async (error) => {
+        const permissionError = new FirestorePermissionError({
+          path: "assets",
+          operation: "create",
+          requestResourceData: newAsset,
+        })
+        errorEmitter.emit("permission-error", permissionError)
+      })
+  }
+
+  const handleDeleteAsset = (id: string) => {
+    if (!db) return
+    deleteDoc(doc(db, "assets", id))
+      .catch(async () => {
+        const permissionError = new FirestorePermissionError({
+          path: `assets/${id}`,
+          operation: "delete",
+        })
+        errorEmitter.emit("permission-error", permissionError)
+      })
+  }
 
   return (
     <div className="flex min-h-screen w-full">
@@ -43,9 +102,52 @@ export default function AssetMasterPage() {
               <h2 className="text-3xl font-bold tracking-tight text-foreground">Asset Master</h2>
               <p className="text-muted-foreground">Detailed inventory of facility assets.</p>
             </div>
-            <Button className="rounded-full gap-2 shadow-lg shadow-primary/20">
-              <Plus className="h-4 w-4" /> New Asset
-            </Button>
+            
+            <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
+              <DialogTrigger asChild>
+                <Button className="rounded-full gap-2 shadow-lg shadow-primary/20">
+                  <Plus className="h-4 w-4" /> New Asset
+                </Button>
+              </DialogTrigger>
+              <DialogContent className="sm:max-w-[425px] rounded-3xl">
+                <DialogHeader>
+                  <DialogTitle>Register New Asset</DialogTitle>
+                  <DialogDescription>
+                    Add a new facility asset to the Tech Park inventory.
+                  </DialogDescription>
+                </DialogHeader>
+                <div className="grid gap-4 py-4">
+                  <div className="grid gap-2">
+                    <Label htmlFor="name">Asset Name</Label>
+                    <Input id="name" value={formData.name} onChange={(e) => setFormData({...formData, name: e.target.value})} className="rounded-xl" />
+                  </div>
+                  <div className="grid grid-cols-2 gap-4">
+                    <div className="grid gap-2">
+                      <Label htmlFor="category">Category</Label>
+                      <Select value={formData.category} onValueChange={(val) => setFormData({...formData, category: val})}>
+                        <SelectTrigger className="rounded-xl">
+                          <SelectValue placeholder="Select" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="Electrical">Electrical</SelectItem>
+                          <SelectItem value="HVAC">HVAC</SelectItem>
+                          <SelectItem value="Network">Network</SelectItem>
+                          <SelectItem value="Security">Security</SelectItem>
+                          <SelectItem value="Fire">Fire & Safety</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
+                    <div className="grid gap-2">
+                      <Label htmlFor="location">Location</Label>
+                      <Input id="location" value={formData.location} onChange={(e) => setFormData({...formData, location: e.target.value})} className="rounded-xl" />
+                    </div>
+                  </div>
+                </div>
+                <DialogFooter>
+                  <Button onClick={handleAddAsset} className="rounded-xl w-full">Save Asset</Button>
+                </DialogFooter>
+              </DialogContent>
+            </Dialog>
           </div>
 
           <Card className="glass-card border-none">
@@ -81,7 +183,13 @@ export default function AssetMasterPage() {
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {assets?.map((asset) => (
+                  {loading ? (
+                    <TableRow>
+                      <TableCell colSpan={6} className="h-24 text-center">
+                        <Loader2 className="h-6 w-6 animate-spin mx-auto text-primary" />
+                      </TableCell>
+                    </TableRow>
+                  ) : assets?.map((asset: any) => (
                     <TableRow key={asset.id} className="hover:bg-primary/5 border-muted/20">
                       <TableCell><Checkbox className="rounded-md" /></TableCell>
                       <TableCell>
@@ -131,8 +239,7 @@ export default function AssetMasterPage() {
                           <DropdownMenuContent align="end" className="rounded-xl">
                             <DropdownMenuItem>View History</DropdownMenuItem>
                             <DropdownMenuItem>Edit Details</DropdownMenuItem>
-                            <DropdownMenuItem>Schedule Task</DropdownMenuItem>
-                            <DropdownMenuItem className="text-destructive">Decommission</DropdownMenuItem>
+                            <DropdownMenuItem className="text-destructive" onClick={() => handleDeleteAsset(asset.id)}>Decommission</DropdownMenuItem>
                           </DropdownMenuContent>
                         </DropdownMenu>
                       </TableCell>

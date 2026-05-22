@@ -17,6 +17,7 @@ import {
   TableRow,
 } from "@/components/ui/table"
 import { Badge } from "@/components/ui/badge"
+import Link from "next/link"
 
 const upcomingMaintenance = [
   { id: "MNT-981", asset: "CCTV Camera Node #42", date: "Oct 24, 2023", priority: "Low", technician: "Sarah Jones" },
@@ -38,9 +39,11 @@ export default function DashboardPage() {
               <p className="text-muted-foreground">Tech Park Facility Operations & Asset Management.</p>
             </div>
             <div className="flex items-center gap-2 flex-wrap">
-              <Button className="rounded-full gap-2 shadow-lg shadow-primary/20">
-                <Plus className="h-4 w-4" /> Add Asset
-              </Button>
+              <Link href="/masters/assets">
+                <Button className="rounded-full gap-2 shadow-lg shadow-primary/20">
+                  <Plus className="h-4 w-4" /> Add Asset
+                </Button>
+              </Link>
               <Button variant="outline" className="rounded-full gap-2 border-primary/20 hover:bg-primary/5">
                 <Download className="h-4 w-4" /> Export Data
               </Button>
@@ -81,7 +84,9 @@ export default function DashboardPage() {
                   <CardTitle>Upcoming Maintenance</CardTitle>
                   <CardDescription>Next 7 days scheduled actions.</CardDescription>
                 </div>
-                <Button variant="ghost" size="sm" className="text-primary hover:bg-primary/10">View Schedule</Button>
+                <Link href="/masters/maintenance">
+                  <Button variant="ghost" size="sm" className="text-primary hover:bg-primary/10">View Schedule</Button>
+                </Link>
               </CardHeader>
               <CardContent>
                 <Table>

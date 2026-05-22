@@ -1,44 +1,52 @@
+
 "use client"
 
 import { Box, Users, AlertTriangle, Clock } from "lucide-react"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-
-const stats = [
-  {
-    title: "Total Assets",
-    value: "399",
-    change: "Across 15 categories",
-    icon: Box,
-    color: "text-blue-500",
-    bg: "bg-blue-50 dark:bg-blue-500/10",
-  },
-  {
-    title: "Active Technicians",
-    value: "32",
-    change: "4 currently on call",
-    icon: Users,
-    color: "text-teal-500",
-    bg: "bg-teal-50 dark:bg-teal-500/10",
-  },
-  {
-    title: "Pending Maintenance",
-    value: "27",
-    change: "8 high priority tasks",
-    icon: Clock,
-    color: "text-amber-500",
-    bg: "bg-amber-50 dark:bg-amber-500/10",
-  },
-  {
-    title: "Critical Alerts",
-    value: "8",
-    change: "Action required immediately",
-    icon: AlertTriangle,
-    color: "text-rose-500",
-    bg: "bg-rose-50 dark:bg-rose-500/10",
-  },
-]
+import { useCollection, useFirestore } from "@/firebase"
+import { collection } from "firebase/firestore"
+import { useMemo } from "react"
 
 export function KPIWidgets() {
+  const db = useFirestore()
+  const assetsQuery = useMemo(() => (db ? collection(db, "assets") : null), [db])
+  const { data: assets } = useCollection(assetsQuery)
+
+  const stats = [
+    {
+      title: "Total Assets",
+      value: assets?.length || "399",
+      change: "Across 15 categories",
+      icon: Box,
+      color: "text-blue-500",
+      bg: "bg-blue-50 dark:bg-blue-500/10",
+    },
+    {
+      title: "Active Technicians",
+      value: "32",
+      change: "4 currently on call",
+      icon: Users,
+      color: "text-teal-500",
+      bg: "bg-teal-50 dark:bg-teal-500/10",
+    },
+    {
+      title: "Pending Maintenance",
+      value: "27",
+      change: "8 high priority tasks",
+      icon: Clock,
+      color: "text-amber-500",
+      bg: "bg-amber-50 dark:bg-amber-500/10",
+    },
+    {
+      title: "Critical Alerts",
+      value: "8",
+      change: "Action required immediately",
+      icon: AlertTriangle,
+      color: "text-rose-500",
+      bg: "bg-rose-50 dark:bg-rose-500/10",
+    },
+  ]
+
   return (
     <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
       {stats.map((stat) => (
