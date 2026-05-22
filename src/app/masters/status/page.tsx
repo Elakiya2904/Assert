@@ -10,19 +10,18 @@ import { Activity, Plus, CheckCircle2, Clock, AlertCircle, PowerOff } from "luci
 import { useCollection, useFirestore } from "@/firebase"
 import { collection } from "firebase/firestore"
 
+const MOCK_STATUSES = [
+  { name: "Active", color: "bg-emerald-500", icon: 'CheckCircle2', description: "Operational and within parameters." },
+  { name: "Maintenance", color: "bg-blue-500", icon: 'Clock', description: "Scheduled servicing in progress." },
+  { name: "Critical", color: "bg-rose-500", icon: 'AlertCircle', description: "Immediate failure risk or malfunction." },
+]
+
 export default function StatusMasterPage() {
   const db = useFirestore()
   const statusesRef = useMemo(() => (db ? collection(db, "statuses") : null), [db])
   const { data: statuses } = useCollection(statusesRef)
 
-  const defaultStatuses = [
-    { name: "Active", color: "bg-emerald-500", icon: CheckCircle2, desc: "Operational and within parameters." },
-    { name: "Maintenance", color: "bg-blue-500", icon: Clock, desc: "Scheduled servicing in progress." },
-    { name: "Critical", color: "bg-rose-500", icon: AlertCircle, desc: "Immediate failure risk or malfunction." },
-    { name: "Offline", color: "bg-slate-500", icon: PowerOff, desc: "Decommissioned or power-cut." },
-  ]
-
-  const displayData = statuses && statuses.length > 0 ? statuses : defaultStatuses
+  const displayData = statuses && statuses.length > 0 ? [...statuses, ...MOCK_STATUSES] : MOCK_STATUSES
 
   return (
     <div className="flex min-h-screen w-full">
@@ -52,7 +51,7 @@ export default function StatusMasterPage() {
                       <IconComp className="h-6 w-6" />
                     </div>
                     <h3 className="text-xl font-bold">{s.name}</h3>
-                    <p className="text-sm text-muted-foreground mt-2">{s.desc || s.description}</p>
+                    <p className="text-sm text-muted-foreground mt-2">{s.description || s.desc}</p>
                   </CardContent>
                 </Card>
               )

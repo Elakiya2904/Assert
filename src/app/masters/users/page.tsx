@@ -40,6 +40,12 @@ import { collection, addDoc, serverTimestamp, doc, deleteDoc } from "firebase/fi
 import { errorEmitter } from "@/firebase/error-emitter"
 import { FirestorePermissionError } from "@/firebase/errors"
 
+const MOCK_USERS = [
+  { id: "u-1", name: "Sarah Miller", email: "s.miller@techpark.com", role: "Admin", department: "Operations", status: "Active", joinDate: "2023-01-15T10:00:00Z" },
+  { id: "u-2", name: "Robert Chen", email: "r.chen@techpark.com", role: "Technician", department: "Electrical", status: "Active", joinDate: "2023-03-22T08:30:00Z" },
+  { id: "u-3", name: "Elena Rodriguez", email: "e.rod@techpark.com", role: "Manager", department: "Facilities", status: "On Leave", joinDate: "2022-11-05T14:15:00Z" },
+]
+
 export default function UserMasterPage() {
   const db = useFirestore()
   const usersRef = useMemo(() => (db ? collection(db, "users") : null), [db])
@@ -88,6 +94,8 @@ export default function UserMasterPage() {
         errorEmitter.emit("permission-error", permissionError)
       })
   }
+
+  const displayUsers = users && users.length > 0 ? [...users, ...MOCK_USERS] : MOCK_USERS
 
   return (
     <div className="flex min-h-screen w-full">
@@ -168,7 +176,7 @@ export default function UserMasterPage() {
                 </div>
                 <div className="flex items-center gap-2">
                   <span className="text-sm text-muted-foreground mr-2">
-                    {loading ? "Loading..." : `${users?.length || 0} results`}
+                    {loading ? "Loading..." : `${displayUsers.length} results`}
                   </span>
                 </div>
               </div>
@@ -190,7 +198,7 @@ export default function UserMasterPage() {
                         <Loader2 className="h-6 w-6 animate-spin mx-auto text-primary" />
                       </TableCell>
                     </TableRow>
-                  ) : users?.map((user: any) => (
+                  ) : displayUsers.map((user: any) => (
                     <TableRow key={user.id} className="hover:bg-primary/5 border-muted/20">
                       <TableCell><Checkbox className="rounded-md" /></TableCell>
                       <TableCell>

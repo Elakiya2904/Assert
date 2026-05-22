@@ -24,6 +24,12 @@ import { collection, addDoc, serverTimestamp } from "firebase/firestore"
 import { errorEmitter } from "@/firebase/error-emitter"
 import { FirestorePermissionError } from "@/firebase/errors"
 
+const MOCK_PROFILES = [
+  { name: "Critical Life Safety", interval: "Weekly", category: "Fire & Safety", color: "text-rose-600 bg-rose-50" },
+  { name: "Standard Electrical", interval: "Monthly", category: "Electrical Assets", color: "text-amber-600 bg-amber-50" },
+  { name: "IT Infrastructure", interval: "Quarterly", category: "Network", color: "text-blue-600 bg-blue-50" },
+]
+
 export default function MaintenanceProfilesPage() {
   const db = useFirestore()
   const profilesRef = useMemo(() => (db ? collection(db, "maintenance_profiles") : null), [db])
@@ -58,14 +64,7 @@ export default function MaintenanceProfilesPage() {
       })
   }
 
-  const defaultProfiles = [
-    { name: "Critical Life Safety", interval: "Weekly", category: "Fire & Safety", color: "text-rose-600 bg-rose-50" },
-    { name: "Standard Electrical", interval: "Monthly", category: "Electrical Assets", color: "text-amber-600 bg-amber-50" },
-    { name: "IT Infrastructure", interval: "Quarterly", category: "Network", color: "text-blue-600 bg-blue-50" },
-    { name: "HVAC Peak Performance", interval: "Bi-Weekly", category: "HVAC Systems", color: "text-emerald-600 bg-emerald-50" },
-  ]
-
-  const displayData = profiles && profiles.length > 0 ? profiles : defaultProfiles
+  const displayData = profiles && profiles.length > 0 ? [...profiles, ...MOCK_PROFILES] : MOCK_PROFILES
 
   return (
     <div className="flex min-h-screen w-full">

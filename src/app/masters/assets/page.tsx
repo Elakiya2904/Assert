@@ -40,6 +40,12 @@ import { collection, addDoc, serverTimestamp, doc, deleteDoc } from "firebase/fi
 import { errorEmitter } from "@/firebase/error-emitter"
 import { FirestorePermissionError } from "@/firebase/errors"
 
+const MOCK_ASSETS = [
+  { id: "mock-1", assetId: "AST-8812", name: "Main HVAC Chiller Unit", category: "HVAC", location: "Sector A - Plant Room", status: "Active", healthScore: 84 },
+  { id: "mock-2", assetId: "AST-4421", name: "Backup Diesel Generator", category: "Electrical", location: "Basement 2", status: "Under Maintenance", healthScore: 42 },
+  { id: "mock-3", assetId: "AST-9023", name: "Access Control Server", category: "Security", location: "Data Center - Rack 4", status: "Active", healthScore: 98 },
+]
+
 export default function AssetMasterPage() {
   const db = useFirestore()
   const assetsRef = useMemo(() => (db ? collection(db, "assets") : null), [db])
@@ -90,6 +96,8 @@ export default function AssetMasterPage() {
         errorEmitter.emit("permission-error", permissionError)
       })
   }
+
+  const displayAssets = assets && assets.length > 0 ? [...assets, ...MOCK_ASSETS] : MOCK_ASSETS
 
   return (
     <div className="flex min-h-screen w-full">
@@ -167,7 +175,7 @@ export default function AssetMasterPage() {
                 </div>
                 <div className="flex items-center gap-2">
                   <span className="text-sm text-muted-foreground mr-2">
-                    {loading ? "Loading..." : `${assets?.length || 0} Total Assets`}
+                    {loading ? "Loading..." : `${displayAssets.length} Total Assets`}
                   </span>
                 </div>
               </div>
@@ -189,7 +197,7 @@ export default function AssetMasterPage() {
                         <Loader2 className="h-6 w-6 animate-spin mx-auto text-primary" />
                       </TableCell>
                     </TableRow>
-                  ) : assets?.map((asset: any) => (
+                  ) : displayAssets.map((asset: any) => (
                     <TableRow key={asset.id} className="hover:bg-primary/5 border-muted/20">
                       <TableCell><Checkbox className="rounded-md" /></TableCell>
                       <TableCell>

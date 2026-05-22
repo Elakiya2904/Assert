@@ -7,7 +7,7 @@ import { TopNav } from "@/components/layout/top-nav"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
-import { Truck, Plus, Star, Phone, Loader2, MoreVertical, ShieldCheck } from "lucide-react"
+import { Truck, Plus, Star, Phone, Loader2, ShieldCheck } from "lucide-react"
 import {
   Dialog,
   DialogContent,
@@ -20,9 +20,15 @@ import {
 import { Label } from "@/components/ui/label"
 import { Input } from "@/components/ui/input"
 import { useCollection, useFirestore } from "@/firebase"
-import { collection, addDoc, serverTimestamp, doc, deleteDoc } from "firebase/firestore"
+import { collection, addDoc, serverTimestamp } from "firebase/firestore"
 import { errorEmitter } from "@/firebase/error-emitter"
 import { FirestorePermissionError } from "@/firebase/errors"
+
+const MOCK_VENDORS = [
+  { id: "v1", name: "EcoCooling Solutions", service: "HVAC Maintenance", rating: 4.8, contact: "+1 888 200 100", status: "Primary" },
+  { id: "v2", name: "PowerGrid Services", service: "Electrical / GenSets", rating: 4.5, contact: "+1 888 300 100", status: "Active" },
+  { id: "v3", name: "NetSecure Systems", service: "IT & Surveillance", rating: 4.9, contact: "+1 888 400 100", status: "Primary" },
+]
 
 export default function VendorMasterPage() {
   const db = useFirestore()
@@ -60,14 +66,7 @@ export default function VendorMasterPage() {
       })
   }
 
-  const defaultVendors = [
-    { name: "EcoCooling Solutions", service: "HVAC Maintenance", rating: 4.8, contact: "+1 888 200 100", status: "Primary" },
-    { name: "PowerGrid Services", service: "Electrical / GenSets", rating: 4.5, contact: "+1 888 300 100", status: "Active" },
-    { name: "NetSecure Systems", service: "IT & Surveillance", rating: 4.9, contact: "+1 888 400 100", status: "Primary" },
-    { name: "FireGuard Pro", service: "Fire & Safety", rating: 4.2, contact: "+1 888 500 100", status: "Active" },
-  ]
-
-  const displayData = vendors && vendors.length > 0 ? vendors : defaultVendors
+  const displayData = vendors && vendors.length > 0 ? [...vendors, ...MOCK_VENDORS] : MOCK_VENDORS
 
   return (
     <div className="flex min-h-screen w-full">

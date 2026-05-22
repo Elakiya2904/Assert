@@ -23,6 +23,12 @@ import { collection, addDoc, serverTimestamp } from "firebase/firestore"
 import { errorEmitter } from "@/firebase/error-emitter"
 import { FirestorePermissionError } from "@/firebase/errors"
 
+const MOCK_DEPTS = [
+  { name: "Facilities Management", lead: "Sarah Miller", staff: 12, assets: 250 },
+  { name: "Electrical & Power", lead: "Robert Chen", staff: 8, assets: 68 },
+  { name: "Network Operations", lead: "Kevin Vough", staff: 6, assets: 55 },
+]
+
 export default function DepartmentMasterPage() {
   const db = useFirestore()
   const deptsRef = useMemo(() => (db ? collection(db, "departments") : null), [db])
@@ -58,14 +64,7 @@ export default function DepartmentMasterPage() {
       })
   }
 
-  const defaultDepts = [
-    { name: "Facilities Management", lead: "Sarah Miller", staff: 12, assets: 250 },
-    { name: "Electrical & Power", lead: "Robert Chen", staff: 8, assets: 68 },
-    { name: "Network Operations", lead: "Kevin Vough", staff: 6, assets: 55 },
-    { name: "Security & Safety", lead: "Elena Rodriguez", staff: 6, assets: 95 },
-  ]
-
-  const displayData = depts && depts.length > 0 ? depts : defaultDepts
+  const displayData = depts && depts.length > 0 ? [...depts, ...MOCK_DEPTS] : MOCK_DEPTS
 
   return (
     <div className="flex min-h-screen w-full">

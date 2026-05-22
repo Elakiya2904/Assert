@@ -1,3 +1,4 @@
+
 "use client"
 
 import { useMemo, useState } from "react"
@@ -22,6 +23,12 @@ import { useCollection, useFirestore } from "@/firebase"
 import { collection, addDoc, serverTimestamp } from "firebase/firestore"
 import { errorEmitter } from "@/firebase/error-emitter"
 import { FirestorePermissionError } from "@/firebase/errors"
+
+const MOCK_LOCATIONS = [
+  { id: "LOC-A1", name: "Sector A - Block 1", type: "Building", assetCount: 145 },
+  { id: "LOC-B2", name: "Sector B - Wing 2", type: "Building", assetCount: 98 },
+  { id: "LOC-C3", name: "Basement Parking P2", type: "Floor", assetCount: 22 },
+]
 
 export default function LocationMasterPage() {
   const db = useFirestore()
@@ -58,14 +65,7 @@ export default function LocationMasterPage() {
       })
   }
 
-  const defaultLocations = [
-    { id: "LOC-A", name: "Sector A - Main Block", type: "Building", assetCount: 145 },
-    { id: "LOC-B", name: "Sector B - R&D Wing", type: "Building", assetCount: 98 },
-    { id: "LOC-C", name: "Sector C - Logistics", type: "Building", assetCount: 56 },
-    { id: "LOC-D", name: "Sector D - Data Center", type: "Building", assetCount: 100 },
-  ]
-
-  const displayData = locations && locations.length > 0 ? locations : defaultLocations
+  const displayData = locations && locations.length > 0 ? [...locations, ...MOCK_LOCATIONS] : MOCK_LOCATIONS
 
   return (
     <div className="flex min-h-screen w-full">
