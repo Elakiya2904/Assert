@@ -1,4 +1,3 @@
-
 "use client"
 
 import { useMemo, useState } from "react"
@@ -7,6 +6,7 @@ import { TopNav } from "@/components/layout/top-nav"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
 import { MapPin, Plus, MoreVertical, Loader2 } from "lucide-react"
+import { Badge } from "@/components/ui/badge"
 import {
   Dialog,
   DialogContent,
@@ -62,6 +62,7 @@ export default function LocationMasterPage() {
     { id: "LOC-A", name: "Sector A - Main Block", type: "Building", assetCount: 145 },
     { id: "LOC-B", name: "Sector B - R&D Wing", type: "Building", assetCount: 98 },
     { id: "LOC-C", name: "Sector C - Logistics", type: "Building", assetCount: 56 },
+    { id: "LOC-D", name: "Sector D - Data Center", type: "Building", assetCount: 100 },
   ]
 
   const displayData = locations && locations.length > 0 ? locations : defaultLocations
