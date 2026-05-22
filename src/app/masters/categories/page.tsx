@@ -1,33 +1,42 @@
 
 "use client"
 
+import { useMemo } from "react"
 import { AppSidebar } from "@/components/layout/app-sidebar"
 import { TopNav } from "@/components/layout/top-nav"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { Badge } from "@/components/ui/badge"
-import { Plus, Tags, MoreHorizontal, Settings2 } from "lucide-react"
-
-const categories = [
-  { name: "Electrical Assets", count: 68, priority: "High" },
-  { name: "HVAC Systems", count: 42, priority: "Critical" },
-  { name: "Network & IT Infrastructure", count: 55, priority: "High" },
-  { name: "Security Systems", count: 47, priority: "Medium" },
-  { name: "Fire & Safety Equipment", count: 30, priority: "Critical" },
-  { name: "Elevators & Escalators", count: 12, priority: "High" },
-  { name: "Surveillance Equipment", count: 18, priority: "Medium" },
-  { name: "Lighting Systems", count: 40, priority: "Low" },
-  { name: "Water Management Systems", count: 20, priority: "Medium" },
-  { name: "Parking Infrastructure", count: 15, priority: "Low" },
-  { name: "Facility Equipment", count: 14, priority: "Low" },
-  { name: "Communication Systems", count: 10, priority: "Medium" },
-  { name: "Renewable Energy Assets", count: 8, priority: "High" },
-  { name: "Smart IoT Devices", count: 15, priority: "Medium" },
-  { name: "Miscellaneous Assets", count: 5, priority: "Low" },
-]
+import { Plus, Tags, Settings2 } from "lucide-react"
+import { useCollection, useFirestore } from "@/firebase"
+import { collection } from "firebase/firestore"
 
 export default function CategoriesPage() {
+  const db = useFirestore()
+  const categoriesRef = useMemo(() => (db ? collection(db, "categories") : null), [db])
+  const { data: categories, loading } = useCollection(categoriesRef)
+
+  const defaultCategories = [
+    { name: "Electrical Assets", count: 68, priority: "High" },
+    { name: "HVAC Systems", count: 42, priority: "Critical" },
+    { name: "Network & IT Infrastructure", count: 55, priority: "High" },
+    { name: "Security Systems", count: 47, priority: "Medium" },
+    { name: "Fire & Safety Equipment", count: 30, priority: "Critical" },
+    { name: "Elevators & Escalators", count: 12, priority: "High" },
+    { name: "Surveillance Equipment", count: 18, priority: "Medium" },
+    { name: "Lighting Systems", count: 40, priority: "Low" },
+    { name: "Water Management Systems", count: 20, priority: "Medium" },
+    { name: "Parking Infrastructure", count: 15, priority: "Low" },
+    { name: "Facility Equipment", count: 14, priority: "Low" },
+    { name: "Communication Systems", count: 10, priority: "Medium" },
+    { name: "Renewable Energy Assets", count: 8, priority: "High" },
+    { name: "Smart IoT Devices", count: 15, priority: "Medium" },
+    { name: "Miscellaneous Assets", count: 5, priority: "Low" },
+  ]
+
+  const displayData = categories && categories.length > 0 ? categories : defaultCategories
+
   return (
     <div className="flex min-h-screen w-full">
       <AppSidebar />
@@ -39,7 +48,7 @@ export default function CategoriesPage() {
               <h2 className="text-3xl font-bold tracking-tight text-foreground flex items-center gap-2">
                 <Tags className="h-8 w-8 text-primary" /> Asset Categories
               </h2>
-              <p className="text-muted-foreground">Manage the 15 primary facility asset classifications.</p>
+              <p className="text-muted-foreground">Manage facility asset classifications.</p>
             </div>
             <Button className="rounded-full gap-2 shadow-lg shadow-primary/20">
               <Plus className="h-4 w-4" /> New Category
@@ -58,10 +67,10 @@ export default function CategoriesPage() {
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {categories.map((cat) => (
+                  {displayData.map((cat: any) => (
                     <TableRow key={cat.name} className="hover:bg-primary/5 border-muted/20">
                       <TableCell className="font-semibold">{cat.name}</TableCell>
-                      <TableCell>{cat.count} Assets</TableCell>
+                      <TableCell>{cat.count || cat.assetCount || 0} Assets</TableCell>
                       <TableCell>
                         <Badge 
                           variant="outline"

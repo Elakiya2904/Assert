@@ -1,6 +1,7 @@
 
 "use client"
 
+import { useMemo } from "react"
 import { AppSidebar } from "@/components/layout/app-sidebar"
 import { TopNav } from "@/components/layout/top-nav"
 import { Button } from "@/components/ui/button"
@@ -15,7 +16,7 @@ import {
   TableRow,
 } from "@/components/ui/table"
 import { Badge } from "@/components/ui/badge"
-import { Search, Plus, Filter, MoreHorizontal, Box, Tag, MapPin, Activity } from "lucide-react"
+import { Search, Plus, Filter, MoreHorizontal, Tag, MapPin } from "lucide-react"
 import { Checkbox } from "@/components/ui/checkbox"
 import {
   DropdownMenu,
@@ -23,16 +24,14 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
-
-const assets = [
-  { id: "AST-001", name: "Main Chiller Unit 1", category: "HVAC Systems", location: "Sector A, Roof", status: "Active", health: 85 },
-  { id: "AST-002", name: "Backup Generator #B", category: "Electrical Assets", location: "Basement 2", status: "Under Maintenance", health: 45 },
-  { id: "AST-003", name: "Cisco Firewall R2", category: "Network & IT", location: "Data Center B", status: "Active", health: 98 },
-  { id: "AST-004", name: "Emergency Exit Lighting", category: "Lighting Systems", location: "All Floors", status: "Critical", health: 22 },
-  { id: "AST-005", name: "IP Camera Node 12", category: "Surveillance", location: "North Gate", status: "Offline", health: 0 },
-]
+import { useCollection, useFirestore } from "@/firebase"
+import { collection } from "firebase/firestore"
 
 export default function AssetMasterPage() {
+  const db = useFirestore()
+  const assetsRef = useMemo(() => (db ? collection(db, "assets") : null), [db])
+  const { data: assets, loading } = useCollection(assetsRef)
+
   return (
     <div className="flex min-h-screen w-full">
       <AppSidebar />
@@ -42,7 +41,7 @@ export default function AssetMasterPage() {
           <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
             <div>
               <h2 className="text-3xl font-bold tracking-tight text-foreground">Asset Master</h2>
-              <p className="text-muted-foreground">Detailed inventory of all 399 Tech Park facility assets.</p>
+              <p className="text-muted-foreground">Detailed inventory of facility assets.</p>
             </div>
             <Button className="rounded-full gap-2 shadow-lg shadow-primary/20">
               <Plus className="h-4 w-4" /> New Asset
@@ -65,7 +64,9 @@ export default function AssetMasterPage() {
                   </Button>
                 </div>
                 <div className="flex items-center gap-2">
-                  <span className="text-sm text-muted-foreground mr-2">399 Total Assets</span>
+                  <span className="text-sm text-muted-foreground mr-2">
+                    {loading ? "Loading..." : `${assets?.length || 0} Total Assets`}
+                  </span>
                 </div>
               </div>
               <Table>
@@ -80,19 +81,23 @@ export default function AssetMasterPage() {
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {assets.map((asset) => (
+                  {assets?.map((asset) => (
                     <TableRow key={asset.id} className="hover:bg-primary/5 border-muted/20">
                       <TableCell><Checkbox className="rounded-md" /></TableCell>
                       <TableCell>
                         <div className="flex flex-col">
                           <span className="font-semibold text-foreground">{asset.name}</span>
-                          <span className="text-xs text-muted-foreground uppercase">{asset.id}</span>
+                          <span className="text-xs text-muted-foreground uppercase">{asset.assetId || asset.id}</span>
                         </div>
                       </TableCell>
                       <TableCell>
                         <div className="flex flex-col">
-                          <span className="text-sm font-medium flex items-center gap-1"><Tag className="h-3 w-3 text-primary" /> {asset.category}</span>
-                          <span className="text-xs text-muted-foreground flex items-center gap-1"><MapPin className="h-3 w-3" /> {asset.location}</span>
+                          <span className="text-sm font-medium flex items-center gap-1">
+                            <Tag className="h-3 w-3 text-primary" /> {asset.category}
+                          </span>
+                          <span className="text-xs text-muted-foreground flex items-center gap-1">
+                            <MapPin className="h-3 w-3" /> {asset.location}
+                          </span>
                         </div>
                       </TableCell>
                       <TableCell>
@@ -111,11 +116,11 @@ export default function AssetMasterPage() {
                         <div className="flex items-center gap-2">
                           <div className="w-16 h-1.5 bg-muted rounded-full overflow-hidden">
                             <div 
-                              className={`h-full ${asset.health < 40 ? 'bg-rose-500' : asset.health < 70 ? 'bg-amber-500' : 'bg-emerald-500'}`}
-                              style={{ width: `${asset.health}%` }}
+                              className={`h-full ${asset.healthScore < 40 ? 'bg-rose-500' : asset.healthScore < 70 ? 'bg-amber-500' : 'bg-emerald-500'}`}
+                              style={{ width: `${asset.healthScore}%` }}
                             />
                           </div>
-                          <span className="text-xs font-bold">{asset.health}%</span>
+                          <span className="text-xs font-bold">{asset.healthScore}%</span>
                         </div>
                       </TableCell>
                       <TableCell className="text-right">
@@ -135,15 +140,6 @@ export default function AssetMasterPage() {
                   ))}
                 </TableBody>
               </Table>
-              <div className="flex items-center justify-between p-4 border-t">
-                <Button variant="outline" size="sm" className="rounded-xl" disabled>Previous</Button>
-                <div className="flex gap-2">
-                  <Button variant="outline" size="sm" className="bg-primary text-primary-foreground h-8 w-8 rounded-lg p-0">1</Button>
-                  <Button variant="outline" size="sm" className="h-8 w-8 rounded-lg p-0">2</Button>
-                  <Button variant="outline" size="sm" className="h-8 w-8 rounded-lg p-0">3</Button>
-                </div>
-                <Button variant="outline" size="sm" className="rounded-xl">Next</Button>
-              </div>
             </CardContent>
           </Card>
         </main>

@@ -1,53 +1,104 @@
 
 {
   "entities": {
+    "User": {
+      "title": "User",
+      "description": "System user with role-based access.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "email": { "type": "string", "format": "email" },
+        "role": { "type": "string", "enum": ["Admin", "Technician", "Manager", "Staff"] },
+        "department": { "type": "string" },
+        "status": { "type": "string", "enum": ["Active", "On Leave", "Inactive"] },
+        "joinDate": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "email", "role"]
+    },
     "Asset": {
       "title": "Asset",
       "description": "A facility asset within the Tech Park.",
       "type": "object",
       "properties": {
-        "id": { "type": "string" },
+        "assetId": { "type": "string" },
         "name": { "type": "string" },
-        "category": {
-          "type": "string",
-          "enum": [
-            "Electrical Assets",
-            "HVAC Systems",
-            "Network & IT Infrastructure",
-            "Security Systems",
-            "Fire & Safety Equipment",
-            "Elevators & Escalators",
-            "Surveillance Equipment",
-            "Lighting Systems",
-            "Water Management Systems",
-            "Parking Infrastructure",
-            "Facility Equipment",
-            "Communication Systems",
-            "Renewable Energy Assets",
-            "Smart IoT Devices",
-            "Miscellaneous Assets"
-          ]
-        },
-        "status": {
-          "type": "string",
-          "enum": ["Active", "Under Maintenance", "Critical", "Offline"]
-        },
-        "healthScore": { "type": "number", "description": "0-100" },
+        "category": { "type": "string" },
         "location": { "type": "string" },
-        "lastMaintenance": { "type": "string", "format": "date-time" }
+        "status": { "type": "string" },
+        "healthScore": { "type": "number" },
+        "lastMaintenance": { "type": "string", "format": "date-time" },
+        "warrantyExpiry": { "type": "string", "format": "date-time" },
+        "vendorId": { "type": "string" }
       },
       "required": ["name", "category", "status"]
     },
-    "MaintenanceLog": {
-      "title": "Maintenance Log",
-      "description": "Record of maintenance activities.",
+    "Category": {
+      "title": "Asset Category",
+      "description": "Hierarchical classification for assets.",
       "type": "object",
       "properties": {
-        "assetId": { "type": "string" },
-        "technicianId": { "type": "string" },
-        "date": { "type": "string", "format": "date-time" },
-        "description": { "type": "string" },
-        "type": { "type": "string", "enum": ["Preventive", "Corrective", "Predictive"] }
+        "name": { "type": "string" },
+        "parentId": { "type": "string" },
+        "assetCount": { "type": "number" },
+        "priority": { "type": "string", "enum": ["Critical", "High", "Medium", "Low"] },
+        "color": { "type": "string" }
+      }
+    },
+    "Location": {
+      "title": "Location",
+      "description": "Physical site hierarchy (Building > Floor > Room).",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "parentId": { "type": "string" },
+        "type": { "type": "string", "enum": ["Building", "Floor", "Room"] },
+        "assetCount": { "type": "number" }
+      }
+    },
+    "Vendor": {
+      "title": "Vendor",
+      "description": "Third-party service providers.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "service": { "type": "string" },
+        "rating": { "type": "number" },
+        "contact": { "type": "string" },
+        "status": { "type": "string" },
+        "sla": { "type": "string" }
+      }
+    },
+    "MaintenanceProfile": {
+      "title": "Maintenance Profile",
+      "description": "Schedules and templates for maintenance tasks.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "interval": { "type": "string", "enum": ["Weekly", "Monthly", "Quarterly", "Yearly"] },
+        "category": { "type": "string" },
+        "technicianId": { "type": "string" }
+      }
+    },
+    "Department": {
+      "title": "Department",
+      "description": "Organizational unit.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "head": { "type": "string" },
+        "staffCount": { "type": "number" },
+        "assetCount": { "type": "number" }
+      }
+    },
+    "Status": {
+      "title": "Status Label",
+      "description": "System-wide status indicators.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "color": { "type": "string" },
+        "icon": { "type": "string" },
+        "description": { "type": "string" }
       }
     }
   },
@@ -55,13 +106,37 @@
     "providers": ["google.com", "password"]
   },
   "firestore": {
+    "/users/{userId}": {
+      "schema": "User",
+      "description": "Collection of system users."
+    },
     "/assets/{assetId}": {
       "schema": "Asset",
       "description": "Collection of all park assets."
     },
-    "/maintenance_logs/{logId}": {
-      "schema": "MaintenanceLog",
-      "description": "History of maintenance tasks."
+    "/categories/{categoryId}": {
+      "schema": "Category",
+      "description": "Asset categorization hierarchy."
+    },
+    "/locations/{locationId}": {
+      "schema": "Location",
+      "description": "Physical location mapping."
+    },
+    "/vendors/{vendorId}": {
+      "schema": "Vendor",
+      "description": "Vendor directory."
+    },
+    "/maintenance_profiles/{profileId}": {
+      "schema": "MaintenanceProfile",
+      "description": "Maintenance schedule templates."
+    },
+    "/departments/{deptId}": {
+      "schema": "Department",
+      "description": "Organizational departments."
+    },
+    "/statuses/{statusId}": {
+      "schema": "Status",
+      "description": "Standard status definitions."
     }
   }
 }

@@ -1,20 +1,29 @@
 
 "use client"
 
+import { useMemo } from "react"
 import { AppSidebar } from "@/components/layout/app-sidebar"
 import { TopNav } from "@/components/layout/top-nav"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
 import { Activity, Plus, CheckCircle2, Clock, AlertCircle, PowerOff } from "lucide-react"
-
-const statuses = [
-  { name: "Active", color: "bg-emerald-500", icon: CheckCircle2, desc: "Operational and within parameters." },
-  { name: "Maintenance", color: "bg-blue-500", icon: Clock, desc: "Scheduled servicing in progress." },
-  { name: "Critical", color: "bg-rose-500", icon: AlertCircle, desc: "Immediate failure risk or malfunction." },
-  { name: "Offline", color: "bg-slate-500", icon: PowerOff, desc: "Decommissioned or power-cut." },
-]
+import { useCollection, useFirestore } from "@/firebase"
+import { collection } from "firebase/firestore"
 
 export default function StatusMasterPage() {
+  const db = useFirestore()
+  const statusesRef = useMemo(() => (db ? collection(db, "statuses") : null), [db])
+  const { data: statuses } = useCollection(statusesRef)
+
+  const defaultStatuses = [
+    { name: "Active", color: "bg-emerald-500", icon: CheckCircle2, desc: "Operational and within parameters." },
+    { name: "Maintenance", color: "bg-blue-500", icon: Clock, desc: "Scheduled servicing in progress." },
+    { name: "Critical", color: "bg-rose-500", icon: AlertCircle, desc: "Immediate failure risk or malfunction." },
+    { name: "Offline", color: "bg-slate-500", icon: PowerOff, desc: "Decommissioned or power-cut." },
+  ]
+
+  const displayData = statuses && statuses.length > 0 ? statuses : defaultStatuses
+
   return (
     <div className="flex min-h-screen w-full">
       <AppSidebar />
@@ -34,17 +43,20 @@ export default function StatusMasterPage() {
           </div>
 
           <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
-            {statuses.map((s) => (
-              <Card key={s.name} className="glass-card border-none">
-                <CardContent className="pt-6">
-                  <div className={`p-2 w-10 h-10 rounded-xl mb-4 flex items-center justify-center ${s.color} text-white`}>
-                    <s.icon className="h-6 w-6" />
-                  </div>
-                  <h3 className="text-xl font-bold">{s.name}</h3>
-                  <p className="text-sm text-muted-foreground mt-2">{s.desc}</p>
-                </CardContent>
-              </Card>
-            ))}
+            {displayData.map((s: any) => {
+              const IconComp = s.icon === 'CheckCircle2' ? CheckCircle2 : s.icon === 'Clock' ? Clock : s.icon === 'AlertCircle' ? AlertCircle : PowerOff
+              return (
+                <Card key={s.name} className="glass-card border-none">
+                  <CardContent className="pt-6">
+                    <div className={`p-2 w-10 h-10 rounded-xl mb-4 flex items-center justify-center ${s.color} text-white`}>
+                      <IconComp className="h-6 w-6" />
+                    </div>
+                    <h3 className="text-xl font-bold">{s.name}</h3>
+                    <p className="text-sm text-muted-foreground mt-2">{s.desc || s.description}</p>
+                  </CardContent>
+                </Card>
+              )
+            })}
           </div>
         </main>
       </div>

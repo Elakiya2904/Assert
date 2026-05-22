@@ -1,6 +1,7 @@
 
 "use client"
 
+import { useMemo } from "react"
 import { AppSidebar } from "@/components/layout/app-sidebar"
 import { TopNav } from "@/components/layout/top-nav"
 import { Button } from "@/components/ui/button"
@@ -15,7 +16,7 @@ import {
   TableRow,
 } from "@/components/ui/table"
 import { Badge } from "@/components/ui/badge"
-import { Search, Plus, Filter, MoreHorizontal, UserPlus, Mail, Shield, Building } from "lucide-react"
+import { Search, Plus, Filter, MoreHorizontal, Mail, Shield, Building } from "lucide-react"
 import { Checkbox } from "@/components/ui/checkbox"
 import {
   DropdownMenu,
@@ -23,15 +24,14 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
-
-const users = [
-  { id: "USR-001", name: "Robert Chen", email: "robert.c@techpark.com", role: "Technician", department: "Electrical", status: "Active", date: "Jan 12, 2023" },
-  { id: "USR-002", name: "Sarah Miller", email: "sarah.m@techpark.com", role: "Manager", department: "Facilities", status: "Active", date: "Feb 05, 2023" },
-  { id: "USR-003", name: "Kevin Vough", email: "kevin.v@techpark.com", role: "Operator", department: "IT Systems", status: "On Leave", date: "Mar 20, 2023" },
-  { id: "USR-004", name: "Elena Rodriguez", email: "elena.r@techpark.com", role: "Admin", department: "Operations", status: "Inactive", date: "Apr 15, 2023" },
-]
+import { useCollection, useFirestore } from "@/firebase"
+import { collection } from "firebase/firestore"
 
 export default function UserMasterPage() {
+  const db = useFirestore()
+  const usersRef = useMemo(() => (db ? collection(db, "users") : null), [db])
+  const { data: users, loading } = useCollection(usersRef)
+
   return (
     <div className="flex min-h-screen w-full">
       <AppSidebar />
@@ -64,7 +64,9 @@ export default function UserMasterPage() {
                   </Button>
                 </div>
                 <div className="flex items-center gap-2">
-                  <span className="text-sm text-muted-foreground mr-2">Showing 4 results</span>
+                  <span className="text-sm text-muted-foreground mr-2">
+                    {loading ? "Loading..." : `${users?.length || 0} results`}
+                  </span>
                 </div>
               </div>
               <Table>
@@ -79,19 +81,25 @@ export default function UserMasterPage() {
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {users.map((user) => (
+                  {users?.map((user) => (
                     <TableRow key={user.id} className="hover:bg-primary/5 border-muted/20">
                       <TableCell><Checkbox className="rounded-md" /></TableCell>
                       <TableCell>
                         <div className="flex flex-col">
                           <span className="font-semibold text-foreground">{user.name}</span>
-                          <span className="text-xs text-muted-foreground flex items-center gap-1"><Mail className="h-3 w-3" /> {user.email}</span>
+                          <span className="text-xs text-muted-foreground flex items-center gap-1">
+                            <Mail className="h-3 w-3" /> {user.email}
+                          </span>
                         </div>
                       </TableCell>
                       <TableCell>
                         <div className="flex flex-col">
-                          <span className="text-sm font-medium flex items-center gap-1"><Shield className="h-3 w-3 text-primary" /> {user.role}</span>
-                          <span className="text-xs text-muted-foreground flex items-center gap-1"><Building className="h-3 w-3" /> {user.department}</span>
+                          <span className="text-sm font-medium flex items-center gap-1">
+                            <Shield className="h-3 w-3 text-primary" /> {user.role}
+                          </span>
+                          <span className="text-xs text-muted-foreground flex items-center gap-1">
+                            <Building className="h-3 w-3" /> {user.department}
+                          </span>
                         </div>
                       </TableCell>
                       <TableCell>
@@ -102,10 +110,12 @@ export default function UserMasterPage() {
                             'bg-muted text-muted-foreground'
                           }
                         >
-                          {user.status}
+                          {user.status || 'Active'}
                         </Badge>
                       </TableCell>
-                      <TableCell className="text-sm text-muted-foreground">{user.date}</TableCell>
+                      <TableCell className="text-sm text-muted-foreground">
+                        {user.joinDate ? new Date(user.joinDate).toLocaleDateString() : 'N/A'}
+                      </TableCell>
                       <TableCell className="text-right">
                         <DropdownMenu>
                           <DropdownMenuTrigger asChild>
