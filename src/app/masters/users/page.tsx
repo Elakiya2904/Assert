@@ -174,11 +174,6 @@ export default function UserMasterPage() {
                     <Filter className="h-4 w-4" />
                   </Button>
                 </div>
-                <div className="flex items-center gap-2">
-                  <span className="text-sm text-muted-foreground mr-2">
-                    {loading ? "Loading..." : `${displayUsers.length} results`}
-                  </span>
-                </div>
               </div>
               <Table>
                 <TableHeader>
