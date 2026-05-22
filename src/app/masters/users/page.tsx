@@ -1,7 +1,7 @@
 
 "use client"
 
-import { useMemo } from "react"
+import { useMemo, useState } from "react"
 import { AppSidebar } from "@/components/layout/app-sidebar"
 import { TopNav } from "@/components/layout/top-nav"
 import { Button } from "@/components/ui/button"
@@ -16,7 +16,7 @@ import {
   TableRow,
 } from "@/components/ui/table"
 import { Badge } from "@/components/ui/badge"
-import { Search, Plus, Filter, MoreHorizontal, Mail, Shield, Building } from "lucide-react"
+import { Search, Plus, Filter, MoreHorizontal, Mail, Shield, Building, Loader2 } from "lucide-react"
 import { Checkbox } from "@/components/ui/checkbox"
 import {
   DropdownMenu,
@@ -24,13 +24,70 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog"
+import { Label } from "@/components/ui/label"
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { useCollection, useFirestore } from "@/firebase"
-import { collection } from "firebase/firestore"
+import { collection, addDoc, serverTimestamp, doc, deleteDoc } from "firebase/firestore"
+import { errorEmitter } from "@/firebase/error-emitter"
+import { FirestorePermissionError } from "@/firebase/errors"
 
 export default function UserMasterPage() {
   const db = useFirestore()
   const usersRef = useMemo(() => (db ? collection(db, "users") : null), [db])
   const { data: users, loading } = useCollection(usersRef)
+
+  const [isDialogOpen, setIsDialogOpen] = useState(false)
+  const [formData, setFormData] = useState({
+    name: "",
+    email: "",
+    role: "Staff",
+    department: "",
+    status: "Active"
+  })
+
+  const handleAddUser = () => {
+    if (!db) return
+    const newUser = {
+      ...formData,
+      joinDate: new Date().toISOString(),
+      createdAt: serverTimestamp(),
+    }
+
+    addDoc(collection(db, "users"), newUser)
+      .then(() => {
+        setIsDialogOpen(false)
+        setFormData({ name: "", email: "", role: "Staff", department: "", status: "Active" })
+      })
+      .catch(async (error) => {
+        const permissionError = new FirestorePermissionError({
+          path: "users",
+          operation: "create",
+          requestResourceData: newUser,
+        })
+        errorEmitter.emit("permission-error", permissionError)
+      })
+  }
+
+  const handleDeleteUser = (id: string) => {
+    if (!db) return
+    deleteDoc(doc(db, "users", id))
+      .catch(async () => {
+        const permissionError = new FirestorePermissionError({
+          path: `users/${id}`,
+          operation: "delete",
+        })
+        errorEmitter.emit("permission-error", permissionError)
+      })
+  }
 
   return (
     <div className="flex min-h-screen w-full">
@@ -43,9 +100,55 @@ export default function UserMasterPage() {
               <h2 className="text-3xl font-bold tracking-tight text-foreground">User Master</h2>
               <p className="text-muted-foreground">Manage system access, roles, and department assignments.</p>
             </div>
-            <Button className="rounded-full gap-2 shadow-lg shadow-primary/20">
-              <Plus className="h-4 w-4" /> Add User
-            </Button>
+            
+            <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
+              <DialogTrigger asChild>
+                <Button className="rounded-full gap-2 shadow-lg shadow-primary/20">
+                  <Plus className="h-4 w-4" /> Add User
+                </Button>
+              </DialogTrigger>
+              <DialogContent className="sm:max-w-[425px] rounded-3xl">
+                <DialogHeader>
+                  <DialogTitle>Add New User</DialogTitle>
+                  <DialogDescription>
+                    Create a new system user with specific roles and permissions.
+                  </DialogDescription>
+                </DialogHeader>
+                <div className="grid gap-4 py-4">
+                  <div className="grid gap-2">
+                    <Label htmlFor="name">Full Name</Label>
+                    <Input id="name" value={formData.name} onChange={(e) => setFormData({...formData, name: e.target.value})} className="rounded-xl" />
+                  </div>
+                  <div className="grid gap-2">
+                    <Label htmlFor="email">Email Address</Label>
+                    <Input id="email" type="email" value={formData.email} onChange={(e) => setFormData({...formData, email: e.target.value})} className="rounded-xl" />
+                  </div>
+                  <div className="grid grid-cols-2 gap-4">
+                    <div className="grid gap-2">
+                      <Label htmlFor="role">Role</Label>
+                      <Select value={formData.role} onValueChange={(val) => setFormData({...formData, role: val})}>
+                        <SelectTrigger className="rounded-xl">
+                          <SelectValue placeholder="Select" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="Admin">Admin</SelectItem>
+                          <SelectItem value="Technician">Technician</SelectItem>
+                          <SelectItem value="Manager">Manager</SelectItem>
+                          <SelectItem value="Staff">Staff</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
+                    <div className="grid gap-2">
+                      <Label htmlFor="dept">Department</Label>
+                      <Input id="dept" value={formData.department} onChange={(e) => setFormData({...formData, department: e.target.value})} className="rounded-xl" />
+                    </div>
+                  </div>
+                </div>
+                <DialogFooter>
+                  <Button onClick={handleAddUser} className="rounded-xl w-full">Save User</Button>
+                </DialogFooter>
+              </DialogContent>
+            </Dialog>
           </div>
 
           <Card className="glass-card border-none">
@@ -81,7 +184,13 @@ export default function UserMasterPage() {
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {users?.map((user) => (
+                  {loading ? (
+                    <TableRow>
+                      <TableCell colSpan={6} className="h-24 text-center">
+                        <Loader2 className="h-6 w-6 animate-spin mx-auto text-primary" />
+                      </TableCell>
+                    </TableRow>
+                  ) : users?.map((user: any) => (
                     <TableRow key={user.id} className="hover:bg-primary/5 border-muted/20">
                       <TableCell><Checkbox className="rounded-md" /></TableCell>
                       <TableCell>
@@ -124,8 +233,7 @@ export default function UserMasterPage() {
                           <DropdownMenuContent align="end" className="rounded-xl">
                             <DropdownMenuItem>Edit User</DropdownMenuItem>
                             <DropdownMenuItem>Reset Password</DropdownMenuItem>
-                            <DropdownMenuItem>Change Permissions</DropdownMenuItem>
-                            <DropdownMenuItem className="text-destructive">Deactivate</DropdownMenuItem>
+                            <DropdownMenuItem className="text-destructive" onClick={() => handleDeleteUser(user.id)}>Deactivate</DropdownMenuItem>
                           </DropdownMenuContent>
                         </DropdownMenu>
                       </TableCell>
@@ -133,13 +241,6 @@ export default function UserMasterPage() {
                   ))}
                 </TableBody>
               </Table>
-              <div className="flex items-center justify-between p-4 border-t">
-                <Button variant="outline" size="sm" className="rounded-xl" disabled>Previous</Button>
-                <div className="flex gap-2">
-                  <Button variant="outline" size="sm" className="bg-primary text-primary-foreground h-8 w-8 rounded-lg p-0">1</Button>
-                </div>
-                <Button variant="outline" size="sm" className="rounded-xl" disabled>Next</Button>
-              </div>
             </CardContent>
           </Card>
         </main>

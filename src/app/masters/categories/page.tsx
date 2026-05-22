@@ -1,38 +1,71 @@
 
 "use client"
 
-import { useMemo } from "react"
+import { useMemo, useState } from "react"
 import { AppSidebar } from "@/components/layout/app-sidebar"
 import { TopNav } from "@/components/layout/top-nav"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { Badge } from "@/components/ui/badge"
-import { Plus, Tags, Settings2 } from "lucide-react"
+import { Plus, Tags, Settings2, Loader2 } from "lucide-react"
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog"
+import { Label } from "@/components/ui/label"
+import { Input } from "@/components/ui/input"
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { useCollection, useFirestore } from "@/firebase"
-import { collection } from "firebase/firestore"
+import { collection, addDoc, serverTimestamp } from "firebase/firestore"
+import { errorEmitter } from "@/firebase/error-emitter"
+import { FirestorePermissionError } from "@/firebase/errors"
 
 export default function CategoriesPage() {
   const db = useFirestore()
   const categoriesRef = useMemo(() => (db ? collection(db, "categories") : null), [db])
   const { data: categories, loading } = useCollection(categoriesRef)
 
+  const [isDialogOpen, setIsDialogOpen] = useState(false)
+  const [formData, setFormData] = useState({
+    name: "",
+    priority: "Medium",
+    assetCount: 0
+  })
+
+  const handleAddCategory = () => {
+    if (!db) return
+    const newCategory = {
+      ...formData,
+      createdAt: serverTimestamp(),
+    }
+
+    addDoc(collection(db, "categories"), newCategory)
+      .then(() => {
+        setIsDialogOpen(false)
+        setFormData({ name: "", priority: "Medium", assetCount: 0 })
+      })
+      .catch(async (error) => {
+        const permissionError = new FirestorePermissionError({
+          path: "categories",
+          operation: "create",
+          requestResourceData: newCategory,
+        })
+        errorEmitter.emit("permission-error", permissionError)
+      })
+  }
+
   const defaultCategories = [
-    { name: "Electrical Assets", count: 68, priority: "High" },
-    { name: "HVAC Systems", count: 42, priority: "Critical" },
-    { name: "Network & IT Infrastructure", count: 55, priority: "High" },
-    { name: "Security Systems", count: 47, priority: "Medium" },
-    { name: "Fire & Safety Equipment", count: 30, priority: "Critical" },
-    { name: "Elevators & Escalators", count: 12, priority: "High" },
-    { name: "Surveillance Equipment", count: 18, priority: "Medium" },
-    { name: "Lighting Systems", count: 40, priority: "Low" },
-    { name: "Water Management Systems", count: 20, priority: "Medium" },
-    { name: "Parking Infrastructure", count: 15, priority: "Low" },
-    { name: "Facility Equipment", count: 14, priority: "Low" },
-    { name: "Communication Systems", count: 10, priority: "Medium" },
-    { name: "Renewable Energy Assets", count: 8, priority: "High" },
-    { name: "Smart IoT Devices", count: 15, priority: "Medium" },
-    { name: "Miscellaneous Assets", count: 5, priority: "Low" },
+    { name: "Electrical Assets", assetCount: 68, priority: "High" },
+    { name: "HVAC Systems", assetCount: 42, priority: "Critical" },
+    { name: "Network & IT Infrastructure", assetCount: 55, priority: "High" },
+    { name: "Security Systems", assetCount: 47, priority: "Medium" },
+    { name: "Fire & Safety Equipment", assetCount: 30, priority: "Critical" },
   ]
 
   const displayData = categories && categories.length > 0 ? categories : defaultCategories
@@ -50,9 +83,43 @@ export default function CategoriesPage() {
               </h2>
               <p className="text-muted-foreground">Manage facility asset classifications.</p>
             </div>
-            <Button className="rounded-full gap-2 shadow-lg shadow-primary/20">
-              <Plus className="h-4 w-4" /> New Category
-            </Button>
+            
+            <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
+              <DialogTrigger asChild>
+                <Button className="rounded-full gap-2 shadow-lg shadow-primary/20">
+                  <Plus className="h-4 w-4" /> New Category
+                </Button>
+              </DialogTrigger>
+              <DialogContent className="sm:max-w-[425px] rounded-3xl">
+                <DialogHeader>
+                  <DialogTitle>Add Category</DialogTitle>
+                  <DialogDescription>Create a new classification for facility assets.</DialogDescription>
+                </DialogHeader>
+                <div className="grid gap-4 py-4">
+                  <div className="grid gap-2">
+                    <Label htmlFor="cat-name">Category Name</Label>
+                    <Input id="cat-name" value={formData.name} onChange={(e) => setFormData({...formData, name: e.target.value})} className="rounded-xl" />
+                  </div>
+                  <div className="grid gap-2">
+                    <Label htmlFor="cat-priority">Default Priority</Label>
+                    <Select value={formData.priority} onValueChange={(val) => setFormData({...formData, priority: val})}>
+                      <SelectTrigger className="rounded-xl">
+                        <SelectValue placeholder="Select" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="Critical">Critical</SelectItem>
+                        <SelectItem value="High">High</SelectItem>
+                        <SelectItem value="Medium">Medium</SelectItem>
+                        <SelectItem value="Low">Low</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                </div>
+                <DialogFooter>
+                  <Button onClick={handleAddCategory} className="rounded-xl w-full">Save Category</Button>
+                </DialogFooter>
+              </DialogContent>
+            </Dialog>
           </div>
 
           <Card className="glass-card border-none">
@@ -67,10 +134,16 @@ export default function CategoriesPage() {
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {displayData.map((cat: any) => (
-                    <TableRow key={cat.name} className="hover:bg-primary/5 border-muted/20">
+                  {loading ? (
+                    <TableRow>
+                      <TableCell colSpan={4} className="h-24 text-center">
+                        <Loader2 className="h-6 w-6 animate-spin mx-auto text-primary" />
+                      </TableCell>
+                    </TableRow>
+                  ) : displayData.map((cat: any, idx: number) => (
+                    <TableRow key={cat.id || idx} className="hover:bg-primary/5 border-muted/20">
                       <TableCell className="font-semibold">{cat.name}</TableCell>
-                      <TableCell>{cat.count || cat.assetCount || 0} Assets</TableCell>
+                      <TableCell>{cat.assetCount || 0} Assets</TableCell>
                       <TableCell>
                         <Badge 
                           variant="outline"
