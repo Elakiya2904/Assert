@@ -3,8 +3,8 @@
 
 import { AppSidebar } from "@/components/layout/app-sidebar"
 import { TopNav } from "@/components/layout/top-nav"
-import { KPIWidgets } from "@/components/dashboard/kpi-widgets"
-import { MaintenanceTrendChart, AssetCategoryChart } from "@/components/dashboard/charts"
+import { KPIWidgets, StatusCards } from "@/components/dashboard/kpi-widgets"
+import { MaintenanceTrendChart, AssetCategoryChart, HealthWidget } from "@/components/dashboard/charts"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Plus, Download, FileText, UserPlus, Calendar } from "lucide-react"
@@ -17,13 +17,6 @@ import {
   TableRow,
 } from "@/components/ui/table"
 import { Badge } from "@/components/ui/badge"
-
-const recentActivities = [
-  { id: 1, action: "Asset Tag Registered", details: "HVAC-Unit-92 (North Wing)", time: "10 mins ago", status: "success" },
-  { id: 2, action: "Maintenance Closed", details: "Elevator-02 Inspection", time: "1 hour ago", status: "default" },
-  { id: 3, action: "Critical Alert Issued", details: "Server Rack B-12 Overheating", time: "2 hours ago", status: "destructive" },
-  { id: 4, action: "New Technician Onboarded", details: "Robert Chen (Electrical)", time: "4 hours ago", status: "secondary" },
-]
 
 const upcomingMaintenance = [
   { id: "MNT-981", asset: "CCTV Camera Node #42", date: "Oct 24, 2023", priority: "Low", technician: "Sarah Jones" },
@@ -42,22 +35,20 @@ export default function DashboardPage() {
           <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
             <div>
               <h2 className="text-3xl font-bold tracking-tight text-foreground">Control Center</h2>
-              <p className="text-muted-foreground">Real-time overview of Tech Park facilities and asset health.</p>
+              <p className="text-muted-foreground">Tech Park Facility Operations & Asset Management.</p>
             </div>
             <div className="flex items-center gap-2 flex-wrap">
               <Button className="rounded-full gap-2 shadow-lg shadow-primary/20">
                 <Plus className="h-4 w-4" /> Add Asset
               </Button>
               <Button variant="outline" className="rounded-full gap-2 border-primary/20 hover:bg-primary/5">
-                <UserPlus className="h-4 w-4" /> Add User
-              </Button>
-              <Button variant="outline" className="rounded-full gap-2 border-primary/20 hover:bg-primary/5">
-                <Download className="h-4 w-4" /> Reports
+                <Download className="h-4 w-4" /> Export Data
               </Button>
             </div>
           </div>
 
           <KPIWidgets />
+          <StatusCards />
 
           <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-7">
             <Card className="lg:col-span-4 glass-card border-none">
@@ -65,9 +56,6 @@ export default function DashboardPage() {
                 <div>
                   <CardTitle>Maintenance Trends</CardTitle>
                   <CardDescription>Monthly completed vs pending tasks.</CardDescription>
-                </div>
-                <div className="flex items-center gap-2">
-                  <Badge variant="outline" className="bg-primary/5 text-primary">Live Data</Badge>
                 </div>
               </CardHeader>
               <CardContent>
@@ -77,8 +65,8 @@ export default function DashboardPage() {
             
             <Card className="lg:col-span-3 glass-card border-none">
               <CardHeader>
-                <CardTitle>Asset Categories</CardTitle>
-                <CardDescription>Distribution across facility systems.</CardDescription>
+                <CardTitle>Asset Distribution</CardTitle>
+                <CardDescription>Total inventory across 15 facility categories.</CardDescription>
               </CardHeader>
               <CardContent>
                 <AssetCategoryChart />
@@ -130,33 +118,7 @@ export default function DashboardPage() {
               </CardContent>
             </Card>
 
-            <Card className="glass-card border-none">
-              <CardHeader>
-                <CardTitle>Recent Activities</CardTitle>
-                <CardDescription>System logs and updates.</CardDescription>
-              </CardHeader>
-              <CardContent>
-                <div className="space-y-6">
-                  {recentActivities.map((activity) => (
-                    <div key={activity.id} className="flex items-start gap-4">
-                      <div className={`mt-1 h-2 w-2 shrink-0 rounded-full ${
-                        activity.status === 'destructive' ? 'bg-rose-500' :
-                        activity.status === 'success' ? 'bg-emerald-500' :
-                        'bg-blue-500'
-                      }`} />
-                      <div className="grid gap-1">
-                        <p className="text-sm font-semibold leading-none">{activity.action}</p>
-                        <p className="text-xs text-muted-foreground">{activity.details}</p>
-                        <p className="text-[10px] text-muted-foreground uppercase font-medium">{activity.time}</p>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-                <Button variant="outline" className="w-full mt-6 rounded-xl border-primary/20 hover:bg-primary/5">
-                  View All Logs
-                </Button>
-              </CardContent>
-            </Card>
+            <HealthWidget />
           </div>
         </main>
       </div>

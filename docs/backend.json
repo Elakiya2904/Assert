@@ -1,0 +1,67 @@
+
+{
+  "entities": {
+    "Asset": {
+      "title": "Asset",
+      "description": "A facility asset within the Tech Park.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "category": {
+          "type": "string",
+          "enum": [
+            "Electrical Assets",
+            "HVAC Systems",
+            "Network & IT Infrastructure",
+            "Security Systems",
+            "Fire & Safety Equipment",
+            "Elevators & Escalators",
+            "Surveillance Equipment",
+            "Lighting Systems",
+            "Water Management Systems",
+            "Parking Infrastructure",
+            "Facility Equipment",
+            "Communication Systems",
+            "Renewable Energy Assets",
+            "Smart IoT Devices",
+            "Miscellaneous Assets"
+          ]
+        },
+        "status": {
+          "type": "string",
+          "enum": ["Active", "Under Maintenance", "Critical", "Offline"]
+        },
+        "healthScore": { "type": "number", "description": "0-100" },
+        "location": { "type": "string" },
+        "lastMaintenance": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "category", "status"]
+    },
+    "MaintenanceLog": {
+      "title": "Maintenance Log",
+      "description": "Record of maintenance activities.",
+      "type": "object",
+      "properties": {
+        "assetId": { "type": "string" },
+        "technicianId": { "type": "string" },
+        "date": { "type": "string", "format": "date-time" },
+        "description": { "type": "string" },
+        "type": { "type": "string", "enum": ["Preventive", "Corrective", "Predictive"] }
+      }
+    }
+  },
+  "auth": {
+    "providers": ["google.com", "password"]
+  },
+  "firestore": {
+    "/assets/{assetId}": {
+      "schema": "Asset",
+      "description": "Collection of all park assets."
+    },
+    "/maintenance_logs/{logId}": {
+      "schema": "MaintenanceLog",
+      "description": "History of maintenance tasks."
+    }
+  }
+}

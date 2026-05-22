@@ -1,14 +1,14 @@
 
 "use client"
 
-import { Box, Users, AlertTriangle, Clock } from "lucide-react"
+import { Box, Users, AlertTriangle, Clock, Zap, Activity } from "lucide-react"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 
 const stats = [
   {
     title: "Total Assets",
-    value: "1,248",
-    change: "+12% from last month",
+    value: "399",
+    change: "Across 15 categories",
     icon: Box,
     color: "text-blue-500",
     bg: "bg-blue-50 dark:bg-blue-500/10",
@@ -23,16 +23,16 @@ const stats = [
   },
   {
     title: "Pending Maintenance",
-    value: "14",
-    change: "3 overdue tasks",
+    value: "27",
+    change: "8 high priority tasks",
     icon: Clock,
     color: "text-amber-500",
     bg: "bg-amber-50 dark:bg-amber-500/10",
   },
   {
     title: "Critical Alerts",
-    value: "2",
-    change: "Immediate action required",
+    value: "8",
+    change: "Action required immediately",
     icon: AlertTriangle,
     color: "text-rose-500",
     bg: "bg-rose-50 dark:bg-rose-500/10",
@@ -57,6 +57,31 @@ export function KPIWidgets() {
             <p className="text-xs text-muted-foreground mt-1">
               {stat.change}
             </p>
+          </CardContent>
+        </Card>
+      ))}
+    </div>
+  )
+}
+
+export function StatusCards() {
+  const statuses = [
+    { label: "Active", value: "312", color: "bg-emerald-500" },
+    { label: "Under Maintenance", value: "45", color: "bg-blue-500" },
+    { label: "Critical", value: "8", color: "bg-rose-500" },
+    { label: "Offline", value: "34", color: "bg-gray-500" },
+  ]
+
+  return (
+    <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+      {statuses.map((s) => (
+        <Card key={s.label} className="glass-card border-none bg-background/40">
+          <CardContent className="p-4 flex items-center gap-3">
+            <div className={`h-3 w-3 rounded-full ${s.color}`} />
+            <div>
+              <p className="text-xs text-muted-foreground font-medium uppercase tracking-wider">{s.label}</p>
+              <p className="text-xl font-bold">{s.value}</p>
+            </div>
           </CardContent>
         </Card>
       ))}
