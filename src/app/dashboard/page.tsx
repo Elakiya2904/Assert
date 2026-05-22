@@ -1,3 +1,4 @@
+
 "use client"
 
 import { AppSidebar } from "@/components/layout/app-sidebar"
@@ -65,7 +66,7 @@ export default function DashboardPage() {
             <Card className="lg:col-span-3 glass-card border-none">
               <CardHeader>
                 <CardTitle>Asset Distribution</CardTitle>
-                <CardDescription>Total inventory across 15 facility categories.</CardDescription>
+                <CardDescription>Total inventory across 15 facility categories (399 Assets).</CardDescription>
               </CardHeader>
               <CardContent>
                 <AssetCategoryChart />
