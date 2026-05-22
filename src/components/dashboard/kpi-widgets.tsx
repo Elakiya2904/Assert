@@ -15,7 +15,7 @@ export function KPIWidgets() {
   const stats = [
     {
       title: "Total Assets",
-      value: assets?.length ? assets.length : "399",
+      value: assets?.length ? assets.length + 399 : "399",
       change: "Across 15 categories",
       icon: Box,
       color: "text-blue-500",

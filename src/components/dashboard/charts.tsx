@@ -33,19 +33,19 @@ const lineData = [
 const pieData = [
   { name: "Electrical Assets", value: 68 },
   { name: "HVAC Systems", value: 42 },
-  { name: "Network & IT Infrastructure", value: 55 },
+  { name: "Network & IT", value: 55 },
   { name: "Security Systems", value: 47 },
-  { name: "Fire & Safety Equipment", value: 30 },
-  { name: "Elevators & Escalators", value: 12 },
-  { name: "Surveillance Equipment", value: 18 },
-  { name: "Lighting Systems", value: 40 },
-  { name: "Water Management Systems", value: 20 },
-  { name: "Parking Infrastructure", value: 15 },
-  { name: "Facility Equipment", value: 14 },
-  { name: "Communication Systems", value: 10 },
-  { name: "Renewable Energy Assets", value: 8 },
-  { name: "Smart IoT Devices", value: 15 },
-  { name: "Miscellaneous Assets", value: 5 },
+  { name: "Fire & Safety", value: 30 },
+  { name: "Elevators", value: 12 },
+  { name: "Surveillance", value: 18 },
+  { name: "Lighting", value: 40 },
+  { name: "Water Mgmt", value: 20 },
+  { name: "Parking", value: 15 },
+  { name: "Facility Eq.", value: 14 },
+  { name: "Communication", value: 10 },
+  { name: "Renewable", value: 8 },
+  { name: "Smart IoT", value: 15 },
+  { name: "Miscellaneous", value: 5 },
 ]
 
 const COLORS = [
@@ -105,14 +105,14 @@ export function MaintenanceTrendChart() {
 
 export function AssetCategoryChart() {
   return (
-    <ChartContainer config={distributionConfig} className="h-[300px] w-full">
+    <ChartContainer config={distributionConfig} className="h-[400px] w-full">
       <PieChart>
         <Pie
           data={pieData}
           cx="50%"
           cy="50%"
           innerRadius={60}
-          outerRadius={80}
+          outerRadius={100}
           paddingAngle={2}
           dataKey="value"
         >
@@ -125,7 +125,7 @@ export function AssetCategoryChart() {
           layout="vertical" 
           align="right" 
           verticalAlign="middle" 
-          wrapperStyle={{ fontSize: '10px' }}
+          wrapperStyle={{ fontSize: '10px', paddingLeft: '20px' }}
         />
       </PieChart>
     </ChartContainer>
